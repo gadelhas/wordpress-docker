@@ -42,6 +42,57 @@ A production-ready Docker template for WordPress using MariaDB.
     └── uploads/
 ```
 
+## phpMyAdmin
+
+phpMyAdmin is included but gated behind the `tools` profile so it never starts automatically.
+
+```bash
+# Start phpMyAdmin alongside the normal stack
+docker compose --profile tools up -d
+
+# Or start it on its own (db must already be running)
+docker compose --profile tools up -d phpmyadmin
+
+# Stop everything including phpMyAdmin
+docker compose --profile tools down
+```
+
+Once running, open [http://localhost:8081](http://localhost:8081) and log in with your `MARIADB_USER` / `MARIADB_PASSWORD` credentials (or root).
+
+> Never expose port 8081 publicly in production.
+
+## WP-CLI
+
+The WordPress image ships with WP-CLI. Run commands via `docker compose exec`:
+
+```bash
+docker compose exec wordpress wp --info
+```
+
+### Common examples
+
+```bash
+# Install and activate a plugin
+docker compose exec wordpress wp plugin install woocommerce --activate
+
+# Search-replace a URL (useful after cloning a DB)
+docker compose exec wordpress wp search-replace 'https://old.example.com' 'https://new.example.com'
+
+# Export the database
+docker compose exec wordpress wp db export - > backup.sql
+
+# Import a database dump
+docker compose exec wordpress wp db import - < backup.sql
+
+# Flush the cache
+docker compose exec wordpress wp cache flush
+
+# Create an admin user
+docker compose exec wordpress wp user create admin admin@example.com --role=administrator --user_pass=secret
+```
+
+> WP-CLI runs as `www-data` inside the container, so it has the same filesystem permissions as WordPress itself.
+
 ## Usage
 
 ```bash
